@@ -65,6 +65,19 @@ export async function loadWithCache<T>(
   ttlMs: number,
   fetcher: () => Promise<T>,
 ): Promise<CacheResult<T>> {
-  // ✏️ INSERT YOUR CODE HERE (Task 3)
-  throw new Error('TODO Task 3');
+  const text = await AsyncStorage.getItem(key);
+  const saved: Saved<T> | null = text === null ? null : JSON.parse(text);
+
+  if (saved && Date.now() - saved.savedAt < ttlMs) {
+    return { data: saved.data, source: 'cache' };
+  }
+
+  try {
+    const data = await fetcher();
+    await AsyncStorage.setItem(key, JSON.stringify({ savedAt: Date.now(), data }));
+    return { data, source: 'network' };
+  } catch (error) {
+    if (saved) return { data: saved.data, source: 'old-cache' };
+    throw error;
+  }
 }
