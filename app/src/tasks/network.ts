@@ -58,6 +58,12 @@ export type NetworkPlan = {
  *   3. Read rule 2 carefully: "more than" and "null" both matter.
  */
 export function networkPlan(net: Net): NetworkPlan {
-  // ✏️ INSERT YOUR CODE HERE (Task 1)
-  throw new Error('TODO Task 1');
+  if (!net.isConnected || net.type === 'none') {
+    return { photoWidth: 0, pollMs: null };
+  }
+  const slow = net.latencyMs !== null && net.latencyMs > 300;
+  if (net.type === 'cellular' || slow) {
+    return { photoWidth: 300, pollMs: 15000 };
+  }
+  return { photoWidth: 1080, pollMs: 5000 };
 }
